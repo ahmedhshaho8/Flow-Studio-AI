@@ -1,0 +1,924 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Studio AI</title>
+
+<style>
+:root {
+    --bg:#090a0f;
+    --panel:#13151e;
+    --panel2:#1c1e29;
+    --border:#292c3a;
+    --purple:#9270ff;
+    --text:#f5f4ff;
+    --muted:#9294a8;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,Arial,sans-serif;
+}
+button,select,input,textarea {font:inherit}
+button {cursor:pointer;color:inherit}
+header {
+    height:68px;
+    padding:0 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:0;
+    background:#0c0d14;
+    z-index:5;
+}
+.logo {font-size:21px;font-weight:800;letter-spacing:1px}
+.logo span {color:var(--purple)}
+.header-right {display:flex;gap:12px;align-items:center}
+.status {
+    font-size:12px;
+    color:#9d8bff;
+    border:1px solid #44346d;
+    border-radius:20px;
+    padding:7px 12px;
+}
+button {
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:10px 14px;
+}
+button:hover {border-color:var(--purple)}
+button:disabled {opacity:.5;cursor:not-allowed}
+.primary {
+    background:linear-gradient(110deg,#8058f6,#6548d7);
+    border:0;
+    font-weight:700;
+}
+main {
+    max-width:1500px;
+    margin:auto;
+    padding:28px 24px;
+}
+.heading {margin-bottom:25px}
+.heading h1 {font-size:27px;margin:0 0 8px}
+.heading p {color:var(--muted);margin:0}
+.workspace {
+    display:grid;
+    grid-template-columns:370px minmax(0,1fr);
+    gap:20px;
+    align-items:start;
+}
+.panel {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:19px;
+    margin-bottom:16px;
+}
+.panel h3 {font-size:15px;margin:0 0 17px}
+.label {
+    display:block;
+    font-size:12px;
+    color:#b7b8c8;
+    margin:16px 0 8px;
+}
+textarea,input,select {
+    width:100%;
+    color:white;
+    background:#1b1d27;
+    border:1px solid #343747;
+    border-radius:9px;
+    padding:12px;
+    outline:none;
+}
+textarea {height:120px;resize:vertical;line-height:1.5}
+textarea:focus,input:focus,select:focus {border-color:var(--purple)}
+select option {background:#171923}
+.row {display:flex;gap:10px}
+.row > * {flex:1;min-width:0}
+.upload {
+    border:1px dashed #56516d;
+    border-radius:10px;
+    text-align:center;
+    padding:22px 10px;
+    cursor:pointer;
+    background:#191725;
+    color:#c6bbff;
+    font-size:13px;
+}
+.upload small {display:block;color:var(--muted);margin-top:7px}
+#fileInput {display:none}
+.image-list {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-top:12px;
+}
+.image-item {position:relative}
+.image-item img {
+    width:100%;
+    height:75px;
+    object-fit:cover;
+    border-radius:7px;
+    display:block;
+}
+.remove {
+    position:absolute;
+    top:4px;
+    right:4px;
+    padding:3px 7px;
+    border:0;
+    background:#111a;
+    color:white;
+}
+.generate {
+    width:100%;
+    padding:14px;
+    margin-top:20px;
+    font-size:15px;
+}
+.note {font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.right {min-width:0}
+.preview-panel {padding:15px}
+.preview-top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:15px;
+}
+.preview-top h3 {margin:0;font-size:15px}
+.preview {
+    background:#08090d;
+    border-radius:10px;
+    min-height:300px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+}
+canvas {
+    display:block;
+    width:100%;
+    max-height:570px;
+    object-fit:contain;
+}
+.empty {
+    position:absolute;
+    text-align:center;
+    color:#77798e;
+    pointer-events:none;
+}
+.empty div {font-size:38px;margin-bottom:12px}
+.progress-wrap {
+    margin-top:15px;
+    display:none;
+}
+.progress-track {
+    height:7px;
+    background:#292b37;
+    border-radius:10px;
+    overflow:hidden;
+}
+.progress-bar {
+    width:0;
+    height:100%;
+    background:linear-gradient(90deg,#8d6aff,#c1a4ff);
+}
+#progressText {font-size:12px;color:var(--muted);margin-top:8px}
+.preview-actions {
+    display:flex;
+    gap:9px;
+    margin-top:14px;
+}
+.preview-actions button {flex:1}
+.timeline {margin-top:17px}
+.timeline-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:13px;
+}
+.timeline-header h3 {font-size:15px;margin:0}
+.scene-list {
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    padding-bottom:10px;
+}
+.scene {
+    flex:0 0 150px;
+    background:#1b1d27;
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:8px;
+}
+.scene.selected {border-color:var(--purple)}
+.scene img {
+    width:100%;
+    height:85px;
+    object-fit:cover;
+    border-radius:6px;
+}
+.scene p {
+    font-size:11px;
+    color:#bcbdd0;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+}
+.scene button {width:100%;padding:6px;font-size:11px}
+#message {font-size:12px;color:#b5a2ff;margin-top:12px}
+footer {
+    text-align:center;
+    padding:30px;
+    color:#67697b;
+    font-size:11px;
+}
+@media(max-width:850px) {
+    .workspace {grid-template-columns:1fr}
+    main {padding:20px 13px}
+    header {padding:0 14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">FLOW <span>STUDIO AI</span></div>
+    <div class="header-right">
+        <span class="status">● Browser Studio</span>
+        <button id="newProject">New Project</button>
+    </div>
+</header>
+
+<main>
+
+<div class="heading">
+    <h1>Create something amazing.</h1>
+    <p>Turn your ideas and reference images into cinematic video projects.</p>
+</div>
+
+<div class="workspace">
+
+<!-- LEFT PANEL -->
+
+<section>
+
+<div class="panel">
+    <h3>✦ Create your video</h3>
+
+    <label class="label">Describe your scene</label>
+    <textarea id="prompt"
+    placeholder="Describe your video... Example: A futuristic city at night, cinematic lighting, flying cars, beautiful neon reflections..."></textarea>
+
+    <label class="label">Reference images</label>
+
+    <div class="upload" id="uploadBox">
+        + Upload images
+        <small>JPG, PNG and WEBP supported</small>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" multiple>
+
+    <div class="image-list" id="imageList"></div>
+
+    <label class="label">Visual style</label>
+    <select id="style">
+        <option>Cinematic</option>
+        <option>Realistic</option>
+        <option>Anime</option>
+        <option>3D Animation</option>
+        <option>Cartoon</option>
+        <option>Fantasy</option>
+        <option>Documentary</option>
+        <option>Cyberpunk</option>
+    </select>
+
+    <label class="label">Aspect ratio</label>
+    <select id="ratio">
+        <option value="16:9">16:9 Landscape</option>
+        <option value="9:16">9:16 Portrait</option>
+        <option value="1:1">1:1 Square</option>
+        <option value="4:3">4:3 Classic</option>
+        <option value="3:4">3:4 Portrait</option>
+    </select>
+
+    <div class="row">
+        <div>
+            <label class="label">Duration (seconds)</label>
+            <input id="duration" type="number" min="60" max="300" value="60">
+        </div>
+        <div>
+            <label class="label">FPS</label>
+            <select id="fps">
+                <option value="24">24 FPS</option>
+                <option value="30" selected>30 FPS</option>
+            </select>
+        </div>
+    </div>
+
+    <label class="label">Scene transition</label>
+    <select id="transition">
+        <option value="fade">Fade</option>
+        <option value="zoom">Zoom</option>
+        <option value="cut">Cut</option>
+    </select>
+
+    <button class="primary generate" id="generate">
+        ✦ Generate Video
+    </button>
+
+    <p class="note">
+        Browser-based generation. Uploaded images are animated
+        into scenes. Text prompts provide captions, not AI-generated imagery.
+    </p>
+</div>
+
+<div class="panel">
+    <h3>Project information</h3>
+    <div style="font-size:12px;color:#a5a6b8;line-height:2">
+        <div>Project: <span id="projectName">Untitled Project</span></div>
+        <div>Scenes: <span id="sceneCount">0</span></div>
+        <div>Duration: <span id="projectDuration">60 seconds</span></div>
+        <div>Export: WebM video</div>
+    </div>
+</div>
+
+</section>
+
+<!-- RIGHT PANEL -->
+
+<section class="right">
+
+<div class="panel preview-panel">
+
+    <div class="preview-top">
+        <h3>Video Preview</h3>
+        <span class="status" id="previewStatus">Ready</span>
+    </div>
+
+    <div class="preview" id="preview">
+        <canvas id="canvas" width="1280" height="720"></canvas>
+
+        <div class="empty" id="empty">
+            <div>▶</div>
+            Your video preview will appear here
+        </div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap">
+        <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div id="progressText">Preparing video...</div>
+    </div>
+
+    <div class="preview-actions">
+        <button id="previewBtn">Preview Scene</button>
+        <button id="downloadBtn" disabled>↓ Download Video</button>
+    </div>
+
+    <p id="message"></p>
+
+</div>
+
+<div class="panel timeline">
+    <div class="timeline-header">
+        <h3>Scene Timeline</h3>
+        <button id="addScene">+ Add Scene</button>
+    </div>
+
+    <div class="scene-list" id="sceneList">
+        <p style="font-size:12px;color:#85869a">
+            Upload images to create your first scene.
+        </p>
+    </div>
+</div>
+
+</section>
+</div>
+</main>
+
+<footer>FLOW STUDIO AI · Browser Creative Studio</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
+let scenes = [];
+let selectedScene = 0;
+let generatedBlob = null;
+let isGenerating = false;
+let previewAnimation = null;
+let imageURLs = [];
+
+const dimensions = {
+    "16:9":[1280,720],
+    "9:16":[720,1280],
+    "1:1":[1080,1080],
+    "4:3":[1200,900],
+    "3:4":[900,1200]
+};
+
+// UPLOAD IMAGES
+
+$("uploadBox").onclick = () => $("fileInput").click();
+
+$("fileInput").addEventListener("change", async event => {
+    const files = Array.from(event.target.files);
+
+    for(const file of files) {
+        if(!file.type.startsWith("image/")) continue;
+
+        if(file.size > 15*1024*1024) {
+            alert(file.name + " is larger than 15 MB.");
+            continue;
+        }
+
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+
+        try {
+            await new Promise((resolve,reject) => {
+                img.onload = resolve;
+                img.onerror = reject;
+                img.src = url;
+            });
+
+            scenes.push({
+                image:img,
+                url:url,
+                name:file.name,
+                prompt:$("prompt").value.trim(),
+                style:$("style").value
+            });
+
+            imageURLs.push(url);
+
+        } catch(error) {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    event.target.value = "";
+
+    selectedScene = Math.max(0,scenes.length-1);
+    generatedBlob = null;
+    renderScenes();
+    updateInfo();
+    drawScene(selectedScene,0);
+});
+
+// SCENE MANAGEMENT
+
+function renderScenes() {
+    $("imageList").innerHTML = "";
+    $("sceneList").innerHTML = "";
+
+    scenes.forEach((scene,index) => {
+
+        const imageBox = document.createElement("div");
+        imageBox.className = "image-item";
+
+        const img = document.createElement("img");
+        img.src = scene.url;
+
+        const remove = document.createElement("button");
+        remove.className = "remove";
+        remove.textContent = "×";
+        remove.onclick = () => removeScene(index);
+
+        imageBox.append(img,remove);
+        $("imageList").appendChild(imageBox);
+
+        const card = document.createElement("div");
+        card.className = "scene" +
+            (index===selectedScene ? " selected":"");
+
+        const thumbnail = document.createElement("img");
+        thumbnail.src = scene.url;
+
+        const title = document.createElement("p");
+        title.textContent = "Scene " + (index+1);
+
+        const select = document.createElement("button");
+        select.textContent = "Select";
+        select.onclick = () => {
+            selectedScene = index;
+            drawScene(index,0);
+            renderScenes();
+        };
+
+        card.append(thumbnail,title,select);
+        $("sceneList").appendChild(card);
+    });
+
+    if(scenes.length===0) {
+        $("sceneList").innerHTML =
+        '<p style="font-size:12px;color:#85869a">No scenes added yet.</p>';
+    }
+}
+
+function removeScene(index) {
+    const scene = scenes[index];
+
+    URL.revokeObjectURL(scene.url);
+    imageURLs = imageURLs.filter(url => url!==scene.url);
+
+    scenes.splice(index,1);
+
+    selectedScene = Math.max(0,Math.min(selectedScene,scenes.length-1));
+
+    generatedBlob = null;
+    $("downloadBtn").disabled = true;
+
+    renderScenes();
+    updateInfo();
+
+    if(scenes.length) drawScene(selectedScene,0);
+    else {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        $("empty").style.display="block";
+    }
+}
+
+$("addScene").onclick = () => $("fileInput").click();
+
+function updateInfo() {
+    $("sceneCount").textContent=scenes.length;
+    $("projectDuration").textContent=$("duration").value+" seconds";
+    $("projectName").textContent="Flow Project";
+}
+
+$("duration").addEventListener("input",updateInfo);
+
+// CANVAS RENDERING
+
+function setDimensions() {
+    const size=dimensions[$("ratio").value];
+    canvas.width=size[0];
+    canvas.height=size[1];
+}
+
+function drawImageCover(img,progress) {
+    const w=canvas.width;
+    const h=canvas.height;
+
+    const scale=Math.max(w/img.width,h/img.height);
+    const zoom=1+progress*0.13;
+
+    const dw=img.width*scale*zoom;
+    const dh=img.height*scale*zoom;
+
+    const x=(w-dw)/2;
+    const y=(h-dh)/2;
+
+    ctx.drawImage(img,x,y,dw,dh);
+}
+
+function drawScene(index,progress) {
+    if(!scenes[index]) return;
+
+    const scene=scenes[index];
+
+    ctx.fillStyle="#090a0f";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    drawImageCover(scene.image,progress);
+
+    const gradient=ctx.createLinearGradient(
+        0,canvas.height*0.55,
+        0,canvas.height
+    );
+
+    gradient.addColorStop(0,"rgba(0,0,0,0)");
+    gradient.addColorStop(1,"rgba(0,0,0,0.8)");
+
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    const text=scene.prompt || $("prompt").value;
+
+    if(text) {
+        const fontSize=Math.max(18,canvas.width*0.027);
+
+        ctx.fillStyle="white";
+        ctx.font="bold "+fontSize+"px Arial";
+        ctx.textAlign="center";
+        ctx.textBaseline="bottom";
+
+        const words=text.split(/\s+/);
+        const maxWidth=canvas.width*0.85;
+        let lines=[];
+        let line="";
+
+        words.forEach(word => {
+            const test=line ? line+" "+word : word;
+
+            if(ctx.measureText(test).width>maxWidth && line) {
+                lines.push(line);
+                line=word;
+            } else {
+                line=test;
+            }
+        });
+
+        if(line) lines.push(line);
+        lines=lines.slice(0,3);
+
+        const lineHeight=fontSize*1.35;
+        const startY=canvas.height-35-(lines.length-1)*lineHeight;
+
+        lines.forEach((item,i) => {
+            ctx.fillText(item,canvas.width/2,startY+i*lineHeight,maxWidth);
+        });
+    }
+
+    ctx.fillStyle="rgba(255,255,255,0.7)";
+    ctx.font="13px Arial";
+    ctx.textAlign="left";
+    ctx.fillText(
+        scene.style || $("style").value,
+        20,25
+    );
+}
+
+function previewScene() {
+    if(!scenes.length) {
+        alert("Upload an image first.");
+        return;
+    }
+
+    cancelAnimationFrame(previewAnimation);
+
+    const start=performance.now();
+    const duration=5000;
+
+    function animate(now) {
+        const progress=Math.min(1,(now-start)/duration);
+
+        drawScene(selectedScene,progress);
+
+        if(progress<1) {
+            previewAnimation=requestAnimationFrame(animate);
+        }
+    }
+
+    previewAnimation=requestAnimationFrame(animate);
+}
+
+$("previewBtn").onclick=previewScene;
+
+// VIDEO GENERATION
+
+$("generate").onclick=async () => {
+
+    if(isGenerating) return;
+
+    if(!scenes.length) {
+        alert("Please upload at least one image.");
+        return;
+    }
+
+    const duration=Number($("duration").value);
+
+    if(!Number.isFinite(duration)||duration<60||duration>300) {
+        alert("Duration must be between 60 and 300 seconds.");
+        return;
+    }
+
+    if(!canvas.captureStream || !window.MediaRecorder) {
+        alert("Your browser does not support video recording. Please use Chrome.");
+        return;
+    }
+
+    const fps=Number($("fps").value);
+
+    if(![24,30].includes(fps)) {
+        alert("Unsupported frame rate.");
+        return;
+    }
+
+    cancelAnimationFrame(previewAnimation);
+
+    isGenerating=true;
+    generatedBlob=null;
+
+    $("downloadBtn").disabled=true;
+    $("generate").disabled=true;
+    $("previewStatus").textContent="Generating";
+    $("progressWrap").style.display="block";
+    $("empty").style.display="none";
+    $("message").textContent="Your video is being rendered.";
+
+    setDimensions();
+
+    const stream=canvas.captureStream(fps);
+
+    const mimeTypes=[
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+    ];
+
+    const mime=mimeTypes.find(type =>
+        MediaRecorder.isTypeSupported(type)
+    );
+
+    if(!mime) {
+        stream.getTracks().forEach(t=>t.stop());
+        isGenerating=false;
+        $("generate").disabled=false;
+        alert("WebM recording is not supported by this browser.");
+        return;
+    }
+
+    let recorder;
+
+    try {
+        recorder=new MediaRecorder(stream,{mimeType:mime});
+    } catch(error) {
+        stream.getTracks().forEach(t=>t.stop());
+        isGenerating=false;
+        $("generate").disabled=false;
+        alert("Could not start video recording.");
+        return;
+    }
+
+    const chunks=[];
+
+    recorder.ondataavailable=event=>{
+        if(event.data.size>0) chunks.push(event.data);
+    };
+
+    recorder.onerror=()=>{
+        $("message").textContent="Recording error. Please try again.";
+        if(recorder.state!=="inactive") recorder.stop();
+    };
+
+    recorder.onstop=()=>{
+        if(chunks.length) {
+            generatedBlob=new Blob(chunks,{type:mime});
+
+            $("downloadBtn").disabled=false;
+            $("previewStatus").textContent="Complete";
+            $("message").textContent="Video ready! Click Download Video.";
+            $("progressBar").style.width="100%";
+        }
+
+        stream.getTracks().forEach(t=>t.stop());
+
+        isGenerating=false;
+        $("generate").disabled=false;
+    };
+
+    const start=performance.now();
+    let lastFrame=0;
+
+    try {
+        recorder.start(1000);
+    } catch(error) {
+        stream.getTracks().forEach(t=>t.stop());
+        isGenerating=false;
+        $("generate").disabled=false;
+        alert("Recording could not start.");
+        return;
+    }
+
+    function render(now) {
+        if(recorder.state==="inactive") return;
+
+        const elapsed=(now-start)/1000;
+        const progress=Math.min(1,elapsed/duration);
+
+        if(now-lastFrame>=1000/fps-2 || elapsed>=duration) {
+
+            const sceneDuration=duration/scenes.length;
+            const index=Math.min(
+                scenes.length-1,
+                Math.floor(elapsed/sceneDuration)
+            );
+
+            const localProgress=(elapsed%sceneDuration)/sceneDuration;
+
+            drawScene(index,localProgress);
+
+            const transition=$("transition").value;
+
+            // Smooth fade between scenes
+            const fadeDuration=Math.min(1,sceneDuration*0.15);
+
+            if(transition==="fade" &&
+               index>0 &&
+               elapsed-index*sceneDuration<fadeDuration) {
+
+                const fade=(elapsed-index*sceneDuration)/fadeDuration;
+
+                ctx.fillStyle="rgba(0,0,0,"+
+                    (1-fade).toFixed(3)+")";
+
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+            }
+
+            lastFrame=now;
+        }
+
+        $("progressBar").style.width=(progress*100)+"%";
+
+        $("progressText").textContent=
+            "Rendering "+Math.floor(progress*100)+"% · "+
+            Math.floor(elapsed)+" / "+duration+" seconds";
+
+        if(elapsed>=duration) {
+            recorder.stop();
+            return;
+        }
+
+        requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+};
+
+// DOWNLOAD VIDEO
+
+$("downloadBtn").onclick=()=>{
+    if(!generatedBlob) return;
+
+    const url=URL.createObjectURL(generatedBlob);
+    const link=document.createElement("a");
+
+    link.href=url;
+    link.download="Flow-Studio-Video.webm";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+};
+
+// NEW PROJECT
+
+$("newProject").onclick=()=>{
+    if(isGenerating) return;
+
+    if(!confirm("Start a new project? Your current scenes will be removed.")) return;
+
+    scenes.forEach(scene=>URL.revokeObjectURL(scene.url));
+
+    scenes=[];
+    imageURLs=[];
+    selectedScene=0;
+    generatedBlob=null;
+
+    $("prompt").value="";
+    $("imageList").innerHTML="";
+    $("sceneList").innerHTML=
+        '<p style="font-size:12px;color:#85869a">No scenes added yet.</p>';
+
+    $("downloadBtn").disabled=true;
+    $("progressWrap").style.display="none";
+    $("previewStatus").textContent="Ready";
+    $("message").textContent="";
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    $("empty").style.display="block";
+
+    updateInfo();
+};
+
+// INITIALIZE
+
+$("ratio").addEventListener("change",()=>{
+    setDimensions();
+
+    if(scenes.length) drawScene(selectedScene,0);
+});
+
+$("style").addEventListener("change",()=>{
+    scenes.forEach(scene=>scene.style=$("style").value);
+});
+
+$("prompt").addEventListener("input",()=>{
+    if(scenes.length) {
+        scenes[selectedScene].prompt=$("prompt").value;
+    }
+});
+
+setDimensions();
+updateInfo();
+
+</script>
+</body>
+</html>
